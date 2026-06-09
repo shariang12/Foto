@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
-  <title>Shariang Dev • Watermark Foto</title>
+  <title>Shariang Dev • Watermark Cepat</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -32,7 +32,6 @@
       -webkit-text-fill-color: transparent;
       background-clip: text;
       text-shadow: 0 2px 5px rgba(0,0,0,0.6);
-      letter-spacing: 0.5px;
     }
     h1 span {
       background: linear-gradient(180deg, #C5834A, #B87333, #8B4C1C);
@@ -55,15 +54,8 @@
       border-color: #FF1744;
       box-shadow: 0 0 20px rgba(255,23,68,0.3);
     }
-    .upload-area i {
-      font-size: 2.5rem;
-      color: #B87333;
-      margin-bottom: 8px;
-    }
-    .upload-area p {
-      font-size: 0.75rem;
-      color: #999;
-    }
+    .upload-area i { font-size: 2.5rem; color: #B87333; margin-bottom: 8px; }
+    .upload-area p { font-size: 0.75rem; color: #999; }
     .upload-area .btn-pick {
       display: inline-block;
       margin-top: 10px;
@@ -74,7 +66,6 @@
       font-weight: 700;
       font-size: 0.8rem;
       box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-      letter-spacing: 0.3px;
     }
 
     .preview-wrapper {
@@ -93,10 +84,7 @@
       border-radius: 12px;
     }
 
-    .btn-group {
-      display: flex;
-      gap: 10px;
-    }
+    .btn-group { display: flex; gap: 10px; }
     .btn {
       flex: 1;
       padding: 12px;
@@ -129,23 +117,8 @@
       border: 1px solid rgba(192,192,192,0.2);
     }
     .btn:active { transform: scale(0.95); }
-
-    .info-text {
-      text-align: center;
-      font-size: 0.6rem;
-      color: #555;
-    }
-
+    .info-text { text-align: center; font-size: 0.6rem; color: #555; }
     input[type="file"] { display: none; }
-
-    .loading {
-      display: none;
-      text-align: center;
-      padding: 10px;
-      color: #B87333;
-      font-size: 0.7rem;
-    }
-    .loading.show { display: block; }
   </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
@@ -155,14 +128,10 @@
 
     <div class="upload-area" id="uploadArea">
       <i class="fas fa-cloud-upload-alt"></i>
-      <p>Ketuk untuk pilih foto dari galeri</p>
+      <p>Ketuk untuk pilih foto</p>
       <span class="btn-pick"><i class="fas fa-image"></i> Pilih Foto</span>
     </div>
     <input type="file" id="fileInput" accept="image/*">
-
-    <div class="loading" id="loading">
-      <i class="fas fa-spinner fa-spin"></i> Menambahkan watermark...
-    </div>
 
     <div class="preview-wrapper" id="previewWrapper">
       <canvas id="canvas"></canvas>
@@ -176,208 +145,233 @@
         <i class="fas fa-redo"></i> Ganti
       </button>
     </div>
-    <p class="info-text">Watermark transparan menyeluruh • Tidak mengganggu foto</p>
+    <p class="info-text">Watermark otomatis • Satu baris • Warna kontras</p>
   </div>
 
   <script>
-    const uploadArea = document.getElementById('uploadArea');
-    const fileInput = document.getElementById('fileInput');
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    const previewWrapper = document.getElementById('previewWrapper');
-    const btnGroup = document.getElementById('btnGroup');
-    const btnDownload = document.getElementById('btnDownload');
-    const btnReset = document.getElementById('btnReset');
-    const loading = document.getElementById('loading');
+    (function() {
+      const uploadArea = document.getElementById('uploadArea');
+      const fileInput = document.getElementById('fileInput');
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      const previewWrapper = document.getElementById('previewWrapper');
+      const btnGroup = document.getElementById('btnGroup');
+      const btnDownload = document.getElementById('btnDownload');
+      const btnReset = document.getElementById('btnReset');
 
-    // Logo URL
-    const logoURL = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgwD7OaY1lOhYvG-Dj4xpt0W2502Umsr_sLXpxgQhPclwFe8H8ZJ4otZh68TfBC9fK4esNN_eKqY4PwxZANNhOznTqgba3zYhzYaUnUL3Mz6kzsyYNQaycjZ2wsL-x5H89BipI7Mtv6Mn-_waxwVRswD_KDHM3Iec28K7Zpdmj2CnRaed2qOyznAHkL8yQ/s1512/1000510137.png';
+      // Preload logo
+      const logoImage = new Image();
+      logoImage.crossOrigin = 'anonymous';
+      logoImage.src = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgwD7OaY1lOhYvG-Dj4xpt0W2502Umsr_sLXpxgQhPclwFe8H8ZJ4otZh68TfBC9fK4esNN_eKqY4PwxZANNhOznTqgba3zYhzYaUnUL3Mz6kzsyYNQaycjZ2wsL-x5H89BipI7Mtv6Mn-_waxwVRswD_KDHM3Iec28K7Zpdmj2CnRaed2qOyznAHkL8yQ/s1512/1000510137.png';
 
-    const logoImage = new Image();
-    logoImage.crossOrigin = 'anonymous';
-    logoImage.src = logoURL;
+      // Cache tanggal
+      const today = new Date();
+      const dateStr = today.toLocaleDateString('id-ID', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      }).replace(/\//g, '-');
 
-    uploadArea.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', handleFile);
+      // SATU BARIS WATERMARK
+      const watermarkText = 'Shariang Dev - +6283852330333 - ' + dateStr;
 
-    function handleFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      uploadArea.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', processImage);
 
-      loading.classList.add('show');
-      uploadArea.style.display = 'none';
+      function processImage(e) {
+        const file = e.target.files[0];
+        if (!file) return;
 
-      const reader = new FileReader();
-      reader.onload = function(event) {
-        const img = new Image();
-        img.onload = function() {
-          // Tunggu logo juga selesai load
-          if (logoImage.complete && logoImage.naturalWidth > 0) {
-            drawWatermark(img);
-            finish();
-          } else {
-            logoImage.onload = function() {
+        uploadArea.style.display = 'none';
+
+        createImageBitmap(file).then(img => {
+          drawWatermark(img);
+          previewWrapper.classList.add('show');
+          btnGroup.style.display = 'flex';
+          btnDownload.href = canvas.toDataURL('image/jpeg', 0.9);
+        }).catch(() => {
+          const reader = new FileReader();
+          reader.onload = function(ev) {
+            const img = new Image();
+            img.onload = function() {
               drawWatermark(img);
-              finish();
+              previewWrapper.classList.add('show');
+              btnGroup.style.display = 'flex';
+              btnDownload.href = canvas.toDataURL('image/jpeg', 0.9);
             };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function drawWatermark(img) {
+        const maxWidth = 420;
+        let w = img.width;
+        let h = img.height;
+
+        if (w > maxWidth) {
+          const ratio = maxWidth / w;
+          w = maxWidth;
+          h = Math.round(img.height * ratio);
+        }
+
+        canvas.width = w;
+        canvas.height = h;
+
+        // 1. Gambar foto
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // 2. Overlay tipis
+        ctx.fillStyle = 'rgba(0,0,0,0.06)';
+        ctx.fillRect(0, 0, w, h);
+
+        // 3. WATERMARK SATU BARIS BERULANG
+        const fontSize = Math.round(w * 0.038);
+        ctx.font = `bold ${fontSize}px Inter,system-ui,sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const sx = Math.round(w * 0.7);
+        const sy = Math.round(h * 0.13);
+        const rows = Math.ceil(h / sy) + 1;
+        const cols = Math.ceil(w / sx) + 1;
+
+        for (let row = 0; row < rows; row++) {
+          for (let col = 0; col < cols; col++) {
+            const x = col * sx;
+            const y = row * sy;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(-0.3);
+
+            // Efek glow shadow
+            ctx.shadowColor = 'rgba(0,0,0,0.7)';
+            ctx.shadowBlur = 4;
+            ctx.shadowOffsetX = 1;
+            ctx.shadowOffsetY = 1;
+
+            // Warna teks gradient manual per karakter
+            const gradX = x - 180;
+            const gradY = y;
+            const gradient = ctx.createLinearGradient(gradX - 100, gradY, gradX + 100, gradY);
+            gradient.addColorStop(0, 'rgba(232,232,232,0.25)');
+            gradient.addColorStop(0.3, 'rgba(192,192,192,0.35)');
+            gradient.addColorStop(0.5, 'rgba(184,115,51,0.3)');
+            gradient.addColorStop(0.7, 'rgba(255,23,68,0.25)');
+            gradient.addColorStop(1, 'rgba(232,232,232,0.2)');
+            ctx.fillStyle = gradient;
+            ctx.fillText(watermarkText, 0, 0);
+
+            // Teks kedua lebih solid di atasnya
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            ctx.fillText(watermarkText, 0, 0);
+
+            ctx.restore();
           }
+        }
+
+        // 4. Logo tengah
+        if (logoImage.complete && logoImage.naturalWidth > 0) {
+          const logoSize = Math.round(w * 0.28);
+          const cx = (w - logoSize) / 2;
+          const cy = (h - logoSize) / 2;
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.8)';
+          ctx.shadowBlur = 15;
+          ctx.globalAlpha = 0.12;
+          ctx.drawImage(logoImage, cx, cy, logoSize, logoSize);
+          ctx.restore();
+
+          // 5. Logo pojok kanan bawah
+          const cs = Math.round(w * 0.1);
+          const lx = w - cs - 14;
+          const ly = h - cs - 14;
+
+          // Background glass
+          const bgGrad = ctx.createLinearGradient(lx - 8, ly - 8, lx + cs + 8, ly + cs + 8);
+          bgGrad.addColorStop(0, 'rgba(0,0,0,0.6)');
+          bgGrad.addColorStop(0.5, 'rgba(30,30,30,0.45)');
+          bgGrad.addColorStop(1, 'rgba(0,0,0,0.6)');
+          ctx.fillStyle = bgGrad;
+          ctx.beginPath();
+          ctx.roundRect(lx - 8, ly - 8, cs + 16, cs + 16, 8);
+          ctx.fill();
+
+          // Border copper
+          ctx.strokeStyle = 'rgba(184,115,51,0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(lx - 8, ly - 8, cs + 16, cs + 16, 8);
+          ctx.stroke();
+
+          // Logo kecil
+          ctx.save();
+          ctx.shadowColor = 'rgba(255,23,68,0.5)';
+          ctx.shadowBlur = 10;
+          ctx.globalAlpha = 0.8;
+          ctx.drawImage(logoImage, lx, ly, cs, cs);
+          ctx.restore();
+
+          // Garis neon merah
+          const lineY = ly - 8;
+          const gradLine = ctx.createLinearGradient(w - cs - 30, lineY, w - 12, lineY);
+          gradLine.addColorStop(0, 'rgba(255,23,68,0)');
+          gradLine.addColorStop(0.2, 'rgba(255,23,68,0.7)');
+          gradLine.addColorStop(0.8, 'rgba(255,23,68,0.7)');
+          gradLine.addColorStop(1, 'rgba(255,23,68,0)');
+          ctx.strokeStyle = gradLine;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(w - cs - 30, lineY);
+          ctx.lineTo(w - 12, lineY);
+          ctx.stroke();
+
+          // Teks pojok - chrome/silver
+          ctx.fillStyle = 'rgba(240,240,240,0.65)';
+          ctx.font = `bold ${Math.round(w * 0.024)}px Inter,system-ui,sans-serif`;
+          ctx.textAlign = 'right';
+          ctx.shadowColor = 'rgba(0,0,0,0.8)';
+          ctx.shadowBlur = 4;
+          ctx.fillText('Shariang Dev', w - 14, lineY - 7);
+          ctx.shadowBlur = 0;
+
+          // Teks nomor & tanggal - copper
+          ctx.fillStyle = 'rgba(184,115,51,0.6)';
+          ctx.font = `${Math.round(w * 0.018)}px Inter,system-ui,sans-serif`;
+          ctx.fillText('+6283852330333  •  ' + dateStr, w - 14, lineY + 11);
+        }
+      }
+
+      // roundRect polyfill
+      if (!ctx.roundRect) {
+        ctx.roundRect = function(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          ctx.lineTo(x + r, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+          ctx.lineTo(x, y + r);
+          ctx.quadraticCurveTo(x, y, x + r, y);
+          ctx.closePath();
         };
-        img.src = event.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function finish() {
-      loading.classList.remove('show');
-      previewWrapper.classList.add('show');
-      btnGroup.style.display = 'flex';
-      btnDownload.href = canvas.toDataURL('image/jpeg', 0.92);
-    }
-
-    function drawWatermark(img) {
-      const maxWidth = 420;
-      let width = img.width;
-      let height = img.height;
-
-      if (width > maxWidth) {
-        const ratio = maxWidth / width;
-        width = maxWidth;
-        height = Math.round(img.height * ratio);
       }
 
-      canvas.width = width;
-      canvas.height = height;
-
-      // 1. Gambar foto asli
-      ctx.drawImage(img, 0, 0, width, height);
-
-      // 2. Overlay transparan sangat tipis di seluruh foto
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
-      ctx.fillRect(0, 0, width, height);
-
-      // 3. WATERMARK TENGAH - Logo besar transparan
-      const centerLogoSize = Math.round(width * 0.45);
-      const centerX = (width - centerLogoSize) / 2;
-      const centerY = (height - centerLogoSize) / 2;
-
-      ctx.save();
-      ctx.globalAlpha = 0.08;
-      ctx.drawImage(logoImage, centerX, centerY, centerLogoSize, centerLogoSize);
-      ctx.restore();
-
-      // 4. Teks "SHARIANG DEV" diagonal berulang transparan
-      ctx.save();
-      ctx.globalAlpha = 0.07;
-      ctx.fillStyle = '#E8E8E8';
-      const fontSize = Math.round(width * 0.06);
-      ctx.font = `bold ${fontSize}px Inter, system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      const spacing = Math.round(width * 0.35);
-      const rows = Math.ceil(height / spacing) + 2;
-      const cols = Math.ceil(width / spacing) + 2;
-
-      for (let row = -1; row < rows; row++) {
-        for (let col = -1; col < cols; col++) {
-          const x = col * spacing;
-          const y = row * spacing;
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(-20 * Math.PI / 180);
-          ctx.fillText('SHARIANG DEV', 0, 0);
-          ctx.restore();
-        }
-      }
-      ctx.restore();
-
-      // 5. Teks "EXCELLENT SERVICES" diagonal berulang
-      ctx.save();
-      ctx.globalAlpha = 0.05;
-      ctx.fillStyle = '#B87333';
-      const fontSizeSmall = Math.round(width * 0.04);
-      ctx.font = `${fontSizeSmall}px Inter, system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      const spacing2 = Math.round(width * 0.4);
-      const rows2 = Math.ceil(height / spacing2) + 2;
-      const cols2 = Math.ceil(width / spacing2) + 2;
-
-      for (let row = -1; row < rows2; row++) {
-        for (let col = -1; col < cols2; col++) {
-          const x = col * spacing2 + spacing2 / 2;
-          const y = row * spacing2 + spacing2 / 3;
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(-20 * Math.PI / 180);
-          ctx.fillText('EXCELLENT SERVICES', 0, 0);
-          ctx.restore();
-        }
-      }
-      ctx.restore();
-
-      // 6. Logo kecil + teks di pojok kanan bawah (lebih subtle)
-      const cornerLogoSize = Math.round(width * 0.1);
-      const logoX = width - cornerLogoSize - 14;
-      const logoY = height - cornerLogoSize - 14;
-
-      // Background subtle
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-      ctx.beginPath();
-      roundRect(ctx, logoX - 6, logoY - 6, cornerLogoSize + 12, cornerLogoSize + 12, 8);
-      ctx.fill();
-
-      // Logo kecil
-      ctx.save();
-      ctx.globalAlpha = 0.7;
-      ctx.drawImage(logoImage, logoX, logoY, cornerLogoSize, cornerLogoSize);
-      ctx.restore();
-
-      // Garis aksen
-      const lineY = logoY - 8;
-      ctx.strokeStyle = 'rgba(255, 23, 68, 0.4)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(width - cornerLogoSize - 24, lineY);
-      ctx.lineTo(width - 10, lineY);
-      ctx.stroke();
-
-      // Teks kecil
-      ctx.fillStyle = 'rgba(232, 232, 232, 0.5)';
-      ctx.font = `bold ${Math.round(width * 0.022)}px Inter, sans-serif`;
-      ctx.textAlign = 'right';
-      ctx.fillText('SHARIANG DEV', width - 14, lineY - 5);
-
-      ctx.fillStyle = 'rgba(184, 115, 51, 0.45)';
-      ctx.font = `${Math.round(width * 0.016)}px Inter, sans-serif`;
-      ctx.fillText('EXCELLENT SERVICES', width - 14, lineY + 10);
-    }
-
-    // Helper roundRect
-    function roundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    }
-
-    // Reset
-    btnReset.addEventListener('click', () => {
-      previewWrapper.classList.remove('show');
-      btnGroup.style.display = 'none';
-      uploadArea.style.display = 'block';
-      fileInput.value = '';
-      canvas.width = 0;
-      canvas.height = 0;
-    });
+      // Reset
+      btnReset.addEventListener('click', () => {
+        previewWrapper.classList.remove('show');
+        btnGroup.style.display = 'none';
+        uploadArea.style.display = 'block';
+        fileInput.value = '';
+        canvas.width = 0;
+        canvas.height = 0;
+      });
+    })();
   </script>
 </body>
 </html>
