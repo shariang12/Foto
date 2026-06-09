@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
-  <title>Shariang Dev • Watermark Cepat</title>
+  <title>Shariang Dev • Watermark</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -77,20 +77,16 @@
       border: 1px solid rgba(192,192,192,0.2);
     }
     .preview-wrapper.show { display: block; }
-    canvas {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 12px;
-    }
+    canvas { display: block; width: 100%; height: auto; border-radius: 12px; }
 
-    .btn-group { display: flex; gap: 10px; }
+    .btn-group { display: flex; flex-direction: column; gap: 8px; }
+    .btn-row { display: flex; gap: 8px; }
     .btn {
       flex: 1;
-      padding: 12px;
-      border-radius: 10px;
+      padding: 14px 10px;
+      border-radius: 12px;
       font-weight: 700;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       text-align: center;
       cursor: pointer;
       border: none;
@@ -102,23 +98,91 @@
       justify-content: center;
       gap: 6px;
     }
-    .btn-download {
-      background: linear-gradient(145deg, #FF1744, #b01030);
+    .btn-telegram {
+      background: linear-gradient(145deg, #0088cc, #006699);
       color: #fff;
-      animation: dangerPulse 2s infinite;
+      animation: telePulse 2s infinite;
     }
-    @keyframes dangerPulse {
-      0%, 100% { box-shadow: 0 0 8px #FF1744, 0 0 16px rgba(255,23,68,0.5); }
-      50% { box-shadow: 0 0 20px #FF1744, 0 0 40px rgba(255,23,68,0.8); }
+    @keyframes telePulse {
+      0%, 100% { box-shadow: 0 0 10px #0088cc, 0 0 20px rgba(0,136,204,0.5); }
+      50% { box-shadow: 0 0 20px #0088cc, 0 0 40px rgba(0,136,204,0.8); }
     }
-    .btn-reset {
+    .btn-whatsapp {
+      background: linear-gradient(145deg, #25d366, #1da851);
+      color: #fff;
+      animation: waPulse 2s infinite;
+      flex: 0.6;
+    }
+    @keyframes waPulse {
+      0%, 100% { box-shadow: 0 0 10px #25d366, 0 0 20px rgba(37,211,102,0.5); }
+      50% { box-shadow: 0 0 20px #25d366, 0 0 40px rgba(37,211,102,0.8); }
+    }
+    .btn-copy {
+      background: linear-gradient(145deg, #B87333, #8B4C1C);
+      color: #fff;
+      flex: 0.5;
+    }
+    .btn-download-only {
       background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
       color: #ccc;
       border: 1px solid rgba(192,192,192,0.2);
+      flex: 0.5;
     }
     .btn:active { transform: scale(0.95); }
-    .info-text { text-align: center; font-size: 0.6rem; color: #555; }
+
+    .pesan-box {
+      background: linear-gradient(145deg, #1a1a1a, #111);
+      border: 1px solid rgba(0,136,204,0.4);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.65rem;
+      color: #ccc;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .pesan-box.show { display: block; }
+    .pesan-box .label {
+      font-size: 0.55rem;
+      color: #0088cc;
+      font-weight: 600;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .pesan-box .text {
+      color: #E8E8E8;
+      word-break: break-all;
+      line-height: 1.4;
+    }
+
+    .info-text { text-align: center; font-size: 0.55rem; color: #555; line-height: 1.4; }
     input[type="file"] { display: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #22c55e;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      z-index: 50;
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.5s forwards;
+      box-shadow: 0 6px 20px rgba(34,197,94,0.5);
+      text-align: center;
+      max-width: 90%;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; }
+      to { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+    }
   </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
@@ -137,15 +201,30 @@
       <canvas id="canvas"></canvas>
     </div>
 
-    <div class="btn-group" id="btnGroup" style="display:none;">
-      <a class="btn btn-download" id="btnDownload" download="ShariangDev_Watermark.jpg">
-        <i class="fas fa-download"></i> Simpan ke Galeri
-      </a>
-      <button class="btn btn-reset" id="btnReset">
-        <i class="fas fa-redo"></i> Ganti
-      </button>
+    <div class="pesan-box" id="pesanBox">
+      <div class="label"><i class="fas fa-clipboard-check"></i> Pesan otomatis (ter-copy)</div>
+      <div class="text" id="pesanText"></div>
     </div>
-    <p class="info-text">Watermark otomatis • Satu baris • Warna kontras</p>
+
+    <div class="btn-group" id="btnGroup" style="display:none;">
+      <a class="btn btn-telegram" id="btnTelegram" href="#" target="_blank">
+        <i class="fab fa-telegram-plane"></i> Download & Kirim ke Telegram
+      </a>
+      <div class="btn-row">
+        <button class="btn btn-copy" id="btnCopy">
+          <i class="fas fa-copy"></i> Copy Pesan
+        </button>
+        <a class="btn btn-whatsapp" id="btnWhatsApp" href="#" target="_blank">
+          <i class="fab fa-whatsapp"></i> WA
+        </a>
+        <button class="btn btn-download-only" id="btnDownloadOnly">
+          <i class="fas fa-download"></i>
+        </button>
+      </div>
+    </div>
+    <p class="info-text">
+      📸 Download → Copy pesan → Paste di Telegram/WA → Lampirkan foto
+    </p>
   </div>
 
   <script>
@@ -156,22 +235,48 @@
       const ctx = canvas.getContext('2d');
       const previewWrapper = document.getElementById('previewWrapper');
       const btnGroup = document.getElementById('btnGroup');
-      const btnDownload = document.getElementById('btnDownload');
-      const btnReset = document.getElementById('btnReset');
+      const btnTelegram = document.getElementById('btnTelegram');
+      const btnCopy = document.getElementById('btnCopy');
+      const btnWhatsApp = document.getElementById('btnWhatsApp');
+      const btnDownloadOnly = document.getElementById('btnDownloadOnly');
+      const pesanBox = document.getElementById('pesanBox');
+      const pesanText = document.getElementById('pesanText');
 
       // Preload logo
       const logoImage = new Image();
       logoImage.crossOrigin = 'anonymous';
       logoImage.src = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgwD7OaY1lOhYvG-Dj4xpt0W2502Umsr_sLXpxgQhPclwFe8H8ZJ4otZh68TfBC9fK4esNN_eKqY4PwxZANNhOznTqgba3zYhzYaUnUL3Mz6kzsyYNQaycjZ2wsL-x5H89BipI7Mtv6Mn-_waxwVRswD_KDHM3Iec28K7Zpdmj2CnRaed2qOyznAHkL8yQ/s1512/1000510137.png';
 
-      // Cache tanggal
-      const today = new Date();
-      const dateStr = today.toLocaleDateString('id-ID', {
-        day: '2-digit', month: '2-digit', year: 'numeric'
-      }).replace(/\//g, '-');
+      // Cache tanggal untuk watermark dan pesan
+      function getDateStrings() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('id-ID', {
+          day: '2-digit', month: '2-digit', year: 'numeric'
+        }).replace(/\//g, '-');
 
-      // SATU BARIS WATERMARK
-      const watermarkText = 'Shariang Dev - +6283852330333 - ' + dateStr;
+        const fullDateStr = now.toLocaleDateString('id-ID', {
+          weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+        });
+
+        return { dateStr, fullDateStr };
+      }
+
+      // Generate nama file UNIK dengan timestamp
+      function generateFileName() {
+        const now = new Date();
+        const timestamp = now.getFullYear() +
+          String(now.getMonth() + 1).padStart(2, '0') +
+          String(now.getDate()).padStart(2, '0') + '_' +
+          String(now.getHours()).padStart(2, '0') +
+          String(now.getMinutes()).padStart(2, '0') +
+          String(now.getSeconds()).padStart(2, '0') +
+          String(now.getMilliseconds()).padStart(3, '0');
+        
+        return 'ShariangDev_' + timestamp + '.jpg';
+      }
+
+      // Variabel untuk menyimpan nama file saat ini
+      let currentFileName = '';
 
       uploadArea.addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', processImage);
@@ -184,18 +289,14 @@
 
         createImageBitmap(file).then(img => {
           drawWatermark(img);
-          previewWrapper.classList.add('show');
-          btnGroup.style.display = 'flex';
-          btnDownload.href = canvas.toDataURL('image/jpeg', 0.9);
+          showResult();
         }).catch(() => {
           const reader = new FileReader();
           reader.onload = function(ev) {
             const img = new Image();
             img.onload = function() {
               drawWatermark(img);
-              previewWrapper.classList.add('show');
-              btnGroup.style.display = 'flex';
-              btnDownload.href = canvas.toDataURL('image/jpeg', 0.9);
+              showResult();
             };
             img.src = ev.target.result;
           };
@@ -203,7 +304,31 @@
         });
       }
 
+      function showResult() {
+        previewWrapper.classList.add('show');
+        btnGroup.style.display = 'flex';
+        
+        // Generate nama file unik untuk download ini
+        currentFileName = generateFileName();
+        
+        // Update pesan dengan tanggal terbaru
+        const { fullDateStr } = getDateStrings();
+        const autoMessage = 'Bukti Transaksi Shariang Dev\n' + fullDateStr + '\n+6283852330333\n\n📸 *Foto terlampir*';
+        pesanText.textContent = autoMessage;
+        pesanBox.classList.add('show');
+        
+        // Update link WhatsApp dengan pesan otomatis
+        const waMessage = 'Bukti%20Transaksi%20Shariang%20Dev%20' + fullDateStr.replace(/ /g, '%20');
+        btnWhatsApp.href = 'https://wa.me/6283852330333?text=' + waMessage;
+        
+        // Auto-copy pesan ke clipboard
+        copyMessage(autoMessage);
+      }
+
       function drawWatermark(img) {
+        const { dateStr } = getDateStrings();
+        const watermarkText = 'Shariang Dev - +6283852330333 - ' + dateStr;
+        
         const maxWidth = 420;
         let w = img.width;
         let h = img.height;
@@ -217,14 +342,10 @@
         canvas.width = w;
         canvas.height = h;
 
-        // 1. Gambar foto
         ctx.drawImage(img, 0, 0, w, h);
-
-        // 2. Overlay tipis
         ctx.fillStyle = 'rgba(0,0,0,0.06)';
         ctx.fillRect(0, 0, w, h);
 
-        // 3. WATERMARK SATU BARIS BERULANG
         const fontSize = Math.round(w * 0.038);
         ctx.font = `bold ${fontSize}px Inter,system-ui,sans-serif`;
         ctx.textAlign = 'center';
@@ -242,17 +363,11 @@
             ctx.save();
             ctx.translate(x, y);
             ctx.rotate(-0.3);
-
-            // Efek glow shadow
             ctx.shadowColor = 'rgba(0,0,0,0.7)';
             ctx.shadowBlur = 4;
             ctx.shadowOffsetX = 1;
             ctx.shadowOffsetY = 1;
-
-            // Warna teks gradient manual per karakter
-            const gradX = x - 180;
-            const gradY = y;
-            const gradient = ctx.createLinearGradient(gradX - 100, gradY, gradX + 100, gradY);
+            const gradient = ctx.createLinearGradient(x - 180, y, x + 100, y);
             gradient.addColorStop(0, 'rgba(232,232,232,0.25)');
             gradient.addColorStop(0.3, 'rgba(192,192,192,0.35)');
             gradient.addColorStop(0.5, 'rgba(184,115,51,0.3)');
@@ -260,37 +375,28 @@
             gradient.addColorStop(1, 'rgba(232,232,232,0.2)');
             ctx.fillStyle = gradient;
             ctx.fillText(watermarkText, 0, 0);
-
-            // Teks kedua lebih solid di atasnya
             ctx.shadowBlur = 0;
             ctx.shadowOffsetX = 0;
             ctx.shadowOffsetY = 0;
             ctx.fillStyle = 'rgba(255,255,255,0.18)';
             ctx.fillText(watermarkText, 0, 0);
-
             ctx.restore();
           }
         }
 
-        // 4. Logo tengah
         if (logoImage.complete && logoImage.naturalWidth > 0) {
           const logoSize = Math.round(w * 0.28);
-          const cx = (w - logoSize) / 2;
-          const cy = (h - logoSize) / 2;
-
           ctx.save();
           ctx.shadowColor = 'rgba(0,0,0,0.8)';
           ctx.shadowBlur = 15;
           ctx.globalAlpha = 0.12;
-          ctx.drawImage(logoImage, cx, cy, logoSize, logoSize);
+          ctx.drawImage(logoImage, (w - logoSize) / 2, (h - logoSize) / 2, logoSize, logoSize);
           ctx.restore();
 
-          // 5. Logo pojok kanan bawah
           const cs = Math.round(w * 0.1);
           const lx = w - cs - 14;
           const ly = h - cs - 14;
 
-          // Background glass
           const bgGrad = ctx.createLinearGradient(lx - 8, ly - 8, lx + cs + 8, ly + cs + 8);
           bgGrad.addColorStop(0, 'rgba(0,0,0,0.6)');
           bgGrad.addColorStop(0.5, 'rgba(30,30,30,0.45)');
@@ -299,15 +405,11 @@
           ctx.beginPath();
           ctx.roundRect(lx - 8, ly - 8, cs + 16, cs + 16, 8);
           ctx.fill();
-
-          // Border copper
           ctx.strokeStyle = 'rgba(184,115,51,0.45)';
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.roundRect(lx - 8, ly - 8, cs + 16, cs + 16, 8);
           ctx.stroke();
-
-          // Logo kecil
           ctx.save();
           ctx.shadowColor = 'rgba(255,23,68,0.5)';
           ctx.shadowBlur = 10;
@@ -315,7 +417,6 @@
           ctx.drawImage(logoImage, lx, ly, cs, cs);
           ctx.restore();
 
-          // Garis neon merah
           const lineY = ly - 8;
           const gradLine = ctx.createLinearGradient(w - cs - 30, lineY, w - 12, lineY);
           gradLine.addColorStop(0, 'rgba(255,23,68,0)');
@@ -328,8 +429,6 @@
           ctx.moveTo(w - cs - 30, lineY);
           ctx.lineTo(w - 12, lineY);
           ctx.stroke();
-
-          // Teks pojok - chrome/silver
           ctx.fillStyle = 'rgba(240,240,240,0.65)';
           ctx.font = `bold ${Math.round(w * 0.024)}px Inter,system-ui,sans-serif`;
           ctx.textAlign = 'right';
@@ -337,20 +436,16 @@
           ctx.shadowBlur = 4;
           ctx.fillText('Shariang Dev', w - 14, lineY - 7);
           ctx.shadowBlur = 0;
-
-          // Teks nomor & tanggal - copper
           ctx.fillStyle = 'rgba(184,115,51,0.6)';
           ctx.font = `${Math.round(w * 0.018)}px Inter,system-ui,sans-serif`;
           ctx.fillText('+6283852330333  •  ' + dateStr, w - 14, lineY + 11);
         }
       }
 
-      // roundRect polyfill
       if (!ctx.roundRect) {
         ctx.roundRect = function(x, y, w, h, r) {
           ctx.beginPath();
-          ctx.moveTo(x + r, y);
-          ctx.lineTo(x + w - r, y);
+          ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
           ctx.quadraticCurveTo(x + w, y, x + w, y + r);
           ctx.lineTo(x + w, y + h - r);
           ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
@@ -362,14 +457,96 @@
         };
       }
 
+      function showToast(message) {
+        const existingToast = document.querySelector('.toast');
+        if (existingToast) existingToast.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 3000);
+      }
+
+      function copyMessage(msg) {
+        const message = msg || pesanText.textContent;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(message).then(() => {
+            showToast('✅ Pesan otomatis ter-copy! Paste di Telegram/WA');
+          }).catch(() => {
+            showToast('⚠️ Pesan sudah siap di kotak di atas');
+          });
+        }
+      }
+
+      function downloadImage() {
+        // Generate nama file baru SETIAP KALI download
+        const fileName = generateFileName();
+        currentFileName = fileName;
+        
+        const dataURL = canvas.toDataURL('image/jpeg', 0.9);
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = dataURL;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        return fileName;
+      }
+
+      // TOMBOL TELEGRAM
+      btnTelegram.addEventListener('click', function(e) {
+        e.preventDefault();
+        const fileName = downloadImage();
+        copyMessage();
+        showToast('📤 ' + fileName + ' terdownload! Buka Telegram & paste pesan + lampirkan foto');
+        
+        setTimeout(() => {
+          const tgAppURL = 'tg://resolve?domain=ShariangDevProof';
+          const startTime = Date.now();
+          window.location.href = tgAppURL;
+          setTimeout(() => {
+            if (Date.now() - startTime < 1200) {
+              window.open('https://t.me/ShariangDevProof', '_blank');
+            }
+          }, 1000);
+        }, 500);
+      });
+
+      // TOMBOL WHATSAPP
+      btnWhatsApp.addEventListener('click', function(e) {
+        e.preventDefault();
+        const fileName = downloadImage();
+        showToast('📤 ' + fileName + ' terdownload! Buka WhatsApp & lampirkan foto');
+        
+        setTimeout(() => {
+          window.open(btnWhatsApp.href, '_blank');
+        }, 500);
+      });
+
+      // TOMBOL COPY
+      btnCopy.addEventListener('click', function(e) {
+        e.preventDefault();
+        copyMessage();
+      });
+
+      // TOMBOL DOWNLOAD ONLY
+      btnDownloadOnly.addEventListener('click', function(e) {
+        e.preventDefault();
+        const fileName = downloadImage();
+        showToast('✅ ' + fileName + ' tersimpan di galeri!');
+      });
+
       // Reset
-      btnReset.addEventListener('click', () => {
+      document.getElementById('btnReset').addEventListener('click', () => {
         previewWrapper.classList.remove('show');
         btnGroup.style.display = 'none';
+        pesanBox.classList.remove('show');
         uploadArea.style.display = 'block';
         fileInput.value = '';
         canvas.width = 0;
         canvas.height = 0;
+        currentFileName = '';
       });
     })();
   </script>
